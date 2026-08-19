@@ -1,0 +1,14 @@
+[orders] 99441 rows, 0 duplicate order_id rows found
+[orders] order_status values: {'delivered': 96478, 'shipped': 1107, 'canceled': 625, 'unavailable': 609, 'invoiced': 314, 'processing': 301, 'created': 5, 'approved': 2}
+[orders] 2965 orders have no delivered date (expected — these are canceled/unavailable/still in transit)
+[orders] 8 rows marked 'delivered' but missing delivered date (kept, flagged as data quality issue — see documentation)
+[customers] 99441 rows -> 99441 after dedup on customer_id
+[customers] unique customer_unique_id: 96096 (this is the true unique-person count; customer_id is per-order)
+[order_items] 0 rows with price <= 0, 0 with negative freight
+[order_items] 112650 rows -> 112650 after removing non-positive prices
+[payments] 0 rows with negative payment_value
+[payments] payment_type values: {'credit_card': 76795, 'boleto': 19784, 'voucher': 5775, 'debit_card': 1529, 'not_defined': 3}
+[reviews] 814 duplicate review_ids removed; 0 review_score values out of 1-5 range
+[reviews] 57742/98410 reviews have no written comment (kept — score still valid)
+[products] 610 products missing category_name; 623 missing English translation after join (untranslated categories kept as 'unknown')
+[geolocation] 1000163 raw rows (many per zip due to individual pings) -> 19015 rows after collapsing to one row per zip prefix (averaged lat/lng)

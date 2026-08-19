@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Olist &middot; E-Commerce Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0B1220;
+  --panel:#121B2C;
+  --panel-2:#0E1626;
+  --border:#1E2B41;
+  --text:#EAF0F6;
+  --muted:#8DA0B8;
+  --muted-2:#5C6E85;
+  --gold:#F5B942;
+  --teal:#3DDBC4;
+  --coral:#F2665E;
+  --violet:#9B8CF2;
+  --grid:#18233A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-font-smoothing:antialiased;}
+body{
+  background:radial-gradient(1200px 600px at 15% -10%, #14203A 0%, var(--bg) 55%) var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  padding:32px 40px 80px;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+.display{font-family:'Space Grotesk',sans-serif;}
+
+/* ---------- HEADER ---------- */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:20px;
+  margin-bottom:36px;
+  padding-bottom:24px;
+  border-bottom:1px solid var(--border);
+}
+.brand-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--teal);
+  margin-bottom:10px;
+}
+h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:32px;
+  letter-spacing:-0.01em;
+}
+.subtitle{color:var(--muted);font-size:14px;margin-top:6px;max-width:520px;line-height:1.5;}
+.range-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  color:var(--muted);
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 16px;
+  text-align:right;
+  line-height:1.6;
+}
+.range-badge b{color:var(--text);font-weight:500;}
+
+/* ---------- KPI STRIP ---------- */
+.kpi-strip{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:14px;
+  margin-bottom:28px;
+}
+.kpi{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.kpi::before{
+  content:'';
+  position:absolute; top:0; left:0; width:3px; height:100%;
+  background:var(--accent, var(--gold));
+}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-2);margin-bottom:10px;}
+.kpi-value{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600;letter-spacing:-0.01em;}
+.kpi-sub{font-size:12px;color:var(--muted);margin-top:6px;}
+
+/* ---------- GRID ---------- */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:16px;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px 24px;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;flex-wrap:wrap;gap:8px;}
+.panel-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;}
+.panel-note{font-size:11.5px;color:var(--muted-2);font-family:'JetBrains Mono',monospace;}
+
+.col-8{grid-column:span 8;}
+.col-4{grid-column:span 4;}
+.col-6{grid-column:span 6;}
+.col-12{grid-column:span 12;}
+
+canvas{max-height:280px;}
+
+/* ---------- SIGNATURE PANEL: delivery vs satisfaction ---------- */
+.signature{
+  grid-column:span 12;
+  background:linear-gradient(135deg, #14203A 0%, #101A2E 100%);
+  border:1px solid #24344F;
+  position:relative;
+}
+.signature-grid{
+  display:grid;
+  grid-template-columns:1.1fr 1.4fr;
+  gap:32px;
+  align-items:center;
+}
+.signature-copy .panel-title{font-size:18px;margin-bottom:10px;}
+.signature-copy p{color:var(--muted);font-size:13.5px;line-height:1.6;max-width:380px;}
+.signature-stat{
+  display:flex;
+  align-items:baseline;
+  gap:14px;
+  margin-top:22px;
+  padding:16px 18px;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-left:3px solid var(--coral);
+  border-radius:10px;
+}
+.signature-stat .big{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:var(--coral);}
+.signature-stat .lbl{font-size:12px;color:var(--muted);line-height:1.4;}
+
+/* legend chips */
+.legend-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px;}
+.legend-chip{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;color:var(--muted-2);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--border);}
+td{padding:10px;border-bottom:1px solid var(--grid);color:var(--text);}
+tr:last-child td{border-bottom:none;}
+.bar-cell{display:flex;align-items:center;gap:10px;}
+.bar-track{flex:1;height:6px;background:var(--grid);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;background:var(--gold);}
+
+footer{
+  margin-top:40px;
+  padding-top:20px;
+  border-top:1px solid var(--border);
+  color:var(--muted-2);
+  font-size:12px;
+  font-family:'JetBrains Mono',monospace;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+@media(max-width:1100px){
+  .kpi-strip{grid-template-columns:repeat(2,1fr);}
+  .col-8,.col-4,.col-6{grid-column:span 12;}
+  .signature-grid{grid-template-columns:1fr;}
+  body{padding:24px 18px 60px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-eyebrow">Olist &middot; Brazilian Marketplace</div>
+    <h1>E-Commerce Sales &amp; Customer Analytics</h1>
+    <p class="subtitle">Executive overview of orders, revenue, category performance, and delivery experience across the full order history.</p>
+  </div>
+  <div class="range-badge">
+    <div><b>Sep 2016 &ndash; Aug 2018</b></div>
+    <div>96,478 delivered orders</div>
+  </div>
+</header>
+
+<section class="kpi-strip" id="kpiStrip"></section>
+
+<section class="grid">
+
+  <div class="panel col-8">
+    <div class="panel-head">
+      <div class="panel-title">Revenue &amp; Orders Trend</div>
+      <div class="panel-note">MONTHLY &middot; DELIVERED ORDERS</div>
+    </div>
+    <canvas id="trendChart"></canvas>
+  </div>
+
+  <div class="panel col-4">
+    <div class="panel-head">
+      <div class="panel-title">Order Status Funnel</div>
+      <div class="panel-note">ALL ORDERS</div>
+    </div>
+    <canvas id="statusChart"></canvas>
+  </div>
+
+  <div class="panel col-6">
+    <div class="panel-head">
+      <div class="panel-title">Revenue by Category</div>
+      <div class="panel-note">TOP 8</div>
+    </div>
+    <canvas id="categoryChart"></canvas>
+  </div>
+
+  <div class="panel col-6">
+    <div class="panel-head">
+      <div class="panel-title">Revenue by State</div>
+      <div class="panel-note">TOP 8 &middot; BRAZIL</div>
+    </div>
+    <div id="stateTable"></div>
+  </div>
+
+  <div class="panel signature">
+    <div class="signature-grid">
+      <div class="signature-copy">
+        <div class="panel-title">Delivery Speed Drives Satisfaction</div>
+        <p>Average review score by delivery-time bucket. Orders that arrive within a week average 4.41&#9733;. Once delivery stretches past three weeks, satisfaction collapses.</p>
+        <div class="signature-stat">
+          <div class="big">&minus;1.40&#9733;</div>
+          <div class="lbl">drop in average review score<br>between 0&ndash;7 day and 22+ day deliveries</div>
+        </div>
+      </div>
+      <canvas id="deliveryChart"></canvas>
+    </div>
+  </div>
+
+  <div class="panel col-4">
+    <div class="panel-head">
+      <div class="panel-title">Payment Methods</div>
+      <div class="panel-note">SHARE OF PAYMENTS</div>
+    </div>
+    <canvas id="paymentChart"></canvas>
+  </div>
+
+  <div class="panel col-4">
+    <div class="panel-head">
+      <div class="panel-title">Review Score Distribution</div>
+      <div class="panel-note">1&ndash;5 STARS</div>
+    </div>
+    <canvas id="reviewChart"></canvas>
+  </div>
+
+  <div class="panel col-4">
+    <div class="panel-head">
+      <div class="panel-title">Customer Retention</div>
+      <div class="panel-note">UNIQUE CUSTOMERS</div>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;height:100%;gap:18px;padding:6px 0;">
+      <div>
+        <div class="kpi-value" style="color:var(--coral)">3.0%</div>
+        <div class="kpi-sub">of customers placed a second order</div>
+      </div>
+      <div class="bar-track" style="height:10px;">
+        <div class="bar-fill" style="width:3%;background:var(--coral);"></div>
+      </div>
+      <div class="panel-note" style="font-size:11.5px;line-height:1.6;">2,801 repeat customers out of 93,358 total &mdash; the clearest growth lever in this dataset is retention, not acquisition.</div>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  <div>DATA SOURCE: Olist Brazilian E-Commerce Public Dataset (Kaggle) &middot; Sep 2016&ndash;Aug 2018</div>
+  <div>Revenue = item price + freight, "delivered" orders only. No cost/profit data available in source.</div>
+</footer>
+
+<script>
+const DATA = {"kpi": {"total_orders": 96478.0, "total_revenue": 15419773.75, "aov": 159.83, "unique_customers": 93358.0, "avg_review": 4.16, "avg_delivery_days": 12.0, "repeat_pct": 3.0}, "monthly": [{"month": "2016-10", "orders": 265, "revenue": 46490.66}, {"month": "2017-01", "orders": 750, "revenue": 127482.37}, {"month": "2017-02", "orders": 1653, "revenue": 271239.32}, {"month": "2017-03", "orders": 2546, "revenue": 414330.95}, {"month": "2017-04", "orders": 2303, "revenue": 390812.4}, {"month": "2017-05", "orders": 3546, "revenue": 566851.4}, {"month": "2017-06", "orders": 3135, "revenue": 490050.37}, {"month": "2017-07", "orders": 3872, "revenue": 566299.08}, {"month": "2017-08", "orders": 4193, "revenue": 645832.36}, {"month": "2017-09", "orders": 4150, "revenue": 701077.49}, {"month": "2017-10", "orders": 4478, "revenue": 751117.01}, {"month": "2017-11", "orders": 7289, "revenue": 1153364.2}, {"month": "2017-12", "orders": 5513, "revenue": 843078.29}, {"month": "2018-01", "orders": 7069, "revenue": 1077887.46}, {"month": "2018-02", "orders": 6555, "revenue": 966168.41}, {"month": "2018-03", "orders": 7003, "revenue": 1120598.24}, {"month": "2018-04", "orders": 6798, "revenue": 1132878.93}, {"month": "2018-05", "orders": 6749, "revenue": 1128774.52}, {"month": "2018-06", "orders": 6099, "revenue": 1011978.29}, {"month": "2018-07", "orders": 6159, "revenue": 1027807.28}, {"month": "2018-08", "orders": 6351, "revenue": 985491.64}], "top_categories": [{"category": "health_beauty", "revenue": 1412089.53, "orders": 8647}, {"category": "watches_gifts", "revenue": 1264333.12, "orders": 5495}, {"category": "bed_bath_table", "revenue": 1225209.26, "orders": 9272}, {"category": "sports_leisure", "revenue": 1118256.91, "orders": 7530}, {"category": "computers_accessories", "revenue": 1032723.77, "orders": 6530}, {"category": "furniture_decor", "revenue": 880329.92, "orders": 6307}, {"category": "housewares", "revenue": 758392.25, "orders": 5743}, {"category": "cool_stuff", "revenue": 691680.89, "orders": 3559}], "top_states": [{"state": "SP", "revenue": 5769703.15, "orders": 40501}, {"state": "RJ", "revenue": 2055401.57, "orders": 12350}, {"state": "MG", "revenue": 1818891.67, "orders": 11354}, {"state": "RS", "revenue": 861472.79, "orders": 5345}, {"state": "PR", "revenue": 781708.8, "orders": 4923}, {"state": "SC", "revenue": 595127.78, "orders": 3546}, {"state": "BA", "revenue": 591137.81, "orders": 3256}, {"state": "DF", "revenue": 346123.35, "orders": 2080}], "payments": [{"payment_type": "credit_card", "n": 76795, "total_value": 12542084.19}, {"payment_type": "boleto", "n": 19784, "total_value": 2869361.27}, {"payment_type": "voucher", "n": 5775, "total_value": 379436.87}, {"payment_type": "debit_card", "n": 1529, "total_value": 217989.79}], "review_dist": [{"review_score": 1, "n": 9292}, {"review_score": 2, "n": 2908}, {"review_score": 3, "n": 7884}, {"review_score": 4, "n": 18861}, {"review_score": 5, "n": 56664}], "delivery_vs_review": [{"bucket": "0-7 days", "avg_review": 4.41, "n": 33486}, {"bucket": "8-14 days", "avg_review": 4.29, "n": 36098}, {"bucket": "15-21 days", "avg_review": 4.1, "n": 15218}, {"bucket": "22+ days", "avg_review": 3.01, "n": 10799}], "order_status": [{"order_status": "delivered", "n": 96478}, {"order_status": "shipped", "n": 1107}, {"order_status": "canceled", "n": 625}, {"order_status": "unavailable", "n": 609}, {"order_status": "invoiced", "n": 314}, {"order_status": "processing", "n": 301}, {"order_status": "created", "n": 5}, {"order_status": "approved", "n": 2}]};
+
+Chart.defaults.font.family = "'Inter',sans-serif";
+Chart.defaults.color = '#8DA0B8';
+Chart.defaults.borderColor = '#18233A';
+
+const fmtMoney = v => '$' + (v/1000).toFixed(0) + 'k';
+const fmtMoneyFull = v => '$' + v.toLocaleString(undefined,{maximumFractionDigits:0});
+
+// ---------------- KPI STRIP ----------------
+const kpis = [
+  {label:'Total Revenue', value: fmtMoneyFull(DATA.kpi.total_revenue), sub:'item price + freight', accent:'var(--gold)'},
+  {label:'Delivered Orders', value: DATA.kpi.total_orders.toLocaleString(), sub:'Sep 2016 – Aug 2018', accent:'var(--teal)'},
+  {label:'Avg Order Value', value: '$'+DATA.kpi.aov.toFixed(2), sub:'per order', accent:'var(--violet)'},
+  {label:'Unique Customers', value: DATA.kpi.unique_customers.toLocaleString(), sub: DATA.kpi.repeat_pct+'% ordered again', accent:'var(--coral)'},
+  {label:'Avg Review Score', value: DATA.kpi.avg_review.toFixed(2)+' / 5', sub: DATA.kpi.avg_delivery_days+' day avg delivery', accent:'var(--gold)'},
+];
+document.getElementById('kpiStrip').innerHTML = kpis.map(k => `
+  <div class="kpi" style="--accent:${k.accent}">
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-value">${k.value}</div>
+    <div class="kpi-sub">${k.sub}</div>
+  </div>`).join('');
+
+// ---------------- TREND CHART ----------------
+new Chart(document.getElementById('trendChart'), {
+  type:'bar',
+  data:{
+    labels: DATA.monthly.map(d=>d.month),
+    datasets:[
+      {type:'bar', label:'Revenue', data:DATA.monthly.map(d=>d.revenue), backgroundColor:'#F5B94233', borderColor:'#F5B942', borderWidth:1.5, borderRadius:3, yAxisID:'y', order:2},
+      {type:'line', label:'Orders', data:DATA.monthly.map(d=>d.orders), borderColor:'#3DDBC4', backgroundColor:'#3DDBC4', tension:.35, pointRadius:2, borderWidth:2, yAxisID:'y1', order:1}
+    ]
+  },
+  options:{
+    responsive:true,
+    interaction:{mode:'index', intersect:false},
+    plugins:{legend:{display:true, labels:{boxWidth:8, usePointStyle:true, padding:16, font:{size:11}}}},
+    scales:{
+      x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:8, font:{size:10}}},
+      y:{position:'left', grid:{color:'#18233A'}, ticks:{callback:v=>fmtMoney(v), font:{size:10}}},
+      y1:{position:'right', grid:{display:false}, ticks:{font:{size:10}}}
+    }
+  }
+});
+
+// ---------------- STATUS FUNNEL ----------------
+new Chart(document.getElementById('statusChart'), {
+  type:'doughnut',
+  data:{
+    labels: DATA.order_status.map(d=>d.order_status),
+    datasets:[{
+      data: DATA.order_status.map(d=>d.n),
+      backgroundColor:['#F5B942','#3DDBC4','#F2665E','#9B8CF2','#5C6E85','#3D5A80','#293B54','#1E2B41'],
+      borderColor:'#121B2C', borderWidth:2
+    }]
+  },
+  options:{
+    responsive:true,
+    cutout:'62%',
+    plugins:{legend:{position:'bottom', labels:{boxWidth:8, usePointStyle:true, font:{size:10}, padding:10}}}
+  }
+});
+
+// ---------------- CATEGORY CHART ----------------
+new Chart(document.getElementById('categoryChart'), {
+  type:'bar',
+  data:{
+    labels: DATA.top_categories.map(d=>d.category.replace(/_/g,' ')),
+    datasets:[{
+      data: DATA.top_categories.map(d=>d.revenue),
+      backgroundColor:'#F5B942',
+      borderRadius:4,
+      barThickness:14
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmtMoneyFull(c.raw)}}},
+    scales:{
+      x:{grid:{color:'#18233A'}, ticks:{callback:v=>fmtMoney(v), font:{size:10}}},
+      y:{grid:{display:false}, ticks:{font:{size:11}}}
+    }
+  }
+});
+
+// ---------------- STATE TABLE ----------------
+const maxStateRev = Math.max(...DATA.top_states.map(d=>d.revenue));
+document.getElementById('stateTable').innerHTML = `
+  <table>
+    <thead><tr><th>State</th><th>Orders</th><th>Revenue</th></tr></thead>
+    <tbody>
+      ${DATA.top_states.map(d=>`
+        <tr>
+          <td class="mono">${d.state}</td>
+          <td class="mono">${d.orders.toLocaleString()}</td>
+          <td>
+            <div class="bar-cell">
+              <span class="mono" style="min-width:64px;">${fmtMoney(d.revenue)}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(d.revenue/maxStateRev*100).toFixed(0)}%"></div></div>
+            </div>
+          </td>
+        </tr>`).join('')}
+    </tbody>
+  </table>`;
+
+// ---------------- DELIVERY VS REVIEW (signature) ----------------
+new Chart(document.getElementById('deliveryChart'), {
+  type:'bar',
+  data:{
+    labels: DATA.delivery_vs_review.map(d=>d.bucket),
+    datasets:[{
+      data: DATA.delivery_vs_review.map(d=>d.avg_review),
+      backgroundColor: ctx => {
+        const v = ctx.raw;
+        if(v>=4.3) return '#3DDBC4';
+        if(v>=4.0) return '#F5B942';
+        if(v>=3.5) return '#F2A542';
+        return '#F2665E';
+      },
+      borderRadius:6,
+      barThickness:46
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>c.raw+' ★ avg  ('+DATA.delivery_vs_review[c.dataIndex].n.toLocaleString()+' orders)'}}},
+    scales:{
+      y:{min:0, max:5, grid:{color:'#18233A'}, ticks:{stepSize:1, font:{size:10}}},
+      x:{grid:{display:false}, ticks:{font:{size:11}}}
+    }
+  }
+});
+
+// ---------------- PAYMENT CHART ----------------
+new Chart(document.getElementById('paymentChart'), {
+  type:'doughnut',
+  data:{
+    labels: DATA.payments.map(d=>d.payment_type.replace('_',' ')),
+    datasets:[{
+      data: DATA.payments.map(d=>d.n),
+      backgroundColor:['#F5B942','#3DDBC4','#9B8CF2','#F2665E'],
+      borderColor:'#121B2C', borderWidth:2
+    }]
+  },
+  options:{
+    responsive:true,
+    cutout:'58%',
+    plugins:{legend:{position:'bottom', labels:{boxWidth:8, usePointStyle:true, font:{size:10}, padding:10}}}
+  }
+});
+
+// ---------------- REVIEW DISTRIBUTION ----------------
+new Chart(document.getElementById('reviewChart'), {
+  type:'bar',
+  data:{
+    labels: DATA.review_dist.map(d=>d.review_score+' ★'),
+    datasets:[{
+      data: DATA.review_dist.map(d=>d.n),
+      backgroundColor:['#F2665E','#F2A542','#F5B942','#8FD9C4','#3DDBC4'],
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:11}}},
+      y:{grid:{color:'#18233A'}, ticks:{font:{size:10}}}
+    }
+  }
+});
+</script>
+
+</body>
+</html>
